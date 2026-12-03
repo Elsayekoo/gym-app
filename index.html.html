@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f172a">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>إدارة الجيم</title>
+<style>
+:root{--bg:#0f172a;--card:#1e293b;--line:#334155;--text:#f1f5f9;--mut:#94a3b8;--acc:#f97316;--ok:#22c55e;--warn:#eab308;--bad:#ef4444}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;font-size:16px}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(12px + env(safe-area-inset-top)) 16px 10px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+header h1{margin:0;font-size:20px}
+header span{color:var(--mut);font-size:13px}
+main{padding:14px 14px calc(88px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:5;background:var(--card);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;background:none;border:0;color:var(--mut);padding:12px 4px;font-size:13px;font-family:inherit;cursor:pointer}
+nav button.on{color:var(--acc);font-weight:700}
+nav button i{display:block;font-style:normal;font-size:20px;margin-bottom:2px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.stat{background:var(--card);border-radius:14px;padding:14px}
+.stat b{display:block;font-size:24px;margin-top:4px}
+.stat.ok b{color:var(--ok)}.stat.warn b{color:var(--warn)}.stat.bad b{color:var(--bad)}.stat.acc b{color:var(--acc)}
+.mut{color:var(--mut);font-size:13px}
+h2{font-size:16px;margin:18px 0 8px}
+.card{background:var(--card);border-radius:14px;padding:14px;margin-bottom:12px}
+.item{background:var(--card);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.item .top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:6px}
+.badge{font-size:12px;padding:3px 9px;border-radius:99px;white-space:nowrap}
+.badge.active{background:rgba(34,197,94,.15);color:var(--ok)}
+.badge.expiring{background:rgba(234,179,8,.15);color:var(--warn)}
+.badge.expired{background:rgba(239,68,68,.15);color:var(--bad)}
+.acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.btn,.sm{font-family:inherit;border:0;border-radius:12px;cursor:pointer;text-decoration:none;text-align:center;display:inline-block}
+.btn{background:var(--acc);color:#fff;padding:13px 16px;font-size:16px;font-weight:700;width:100%}
+.btn.ghost{background:var(--line);color:var(--text)}
+.btn.green{background:var(--ok);color:#052e16}
+.sm{background:var(--line);color:var(--text);padding:8px 14px;font-size:14px}
+.sm.wa{background:#16a34a;color:#fff}
+.sm.del{background:rgba(239,68,68,.15);color:var(--bad)}
+.row{display:flex;gap:10px}
+.row>*{flex:1}
+label{display:block;margin-bottom:12px;color:var(--mut);font-size:13px}
+input,select{display:block;width:100%;margin-top:5px;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:16px;font-family:inherit}
+.chips{display:flex;gap:8px;overflow-x:auto;margin:10px 0;padding-bottom:4px}
+.chip{background:var(--card);color:var(--mut);border:0;border-radius:99px;padding:8px 14px;font-family:inherit;font-size:14px;white-space:nowrap;cursor:pointer}
+.chip.on{background:var(--acc);color:#fff}
+.empty{text-align:center;color:var(--mut);padding:28px 0}
+.pay{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+.pay:last-child{border-bottom:0}
+.sheet{position:fixed;inset:0;z-index:20;display:flex;align-items:flex-end}
+.sheet.hidden{display:none}
+.backdrop{position:absolute;inset:0;background:rgba(0,0,0,.6)}
+.panel{position:relative;background:var(--card);width:100%;max-width:640px;margin:0 auto;border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-height:92vh;overflow-y:auto}
+.panel h3{margin:0 0 14px}
+.hint{color:var(--mut);font-size:13px;margin:-4px 0 14px}
+.sm.ok{background:rgba(34,197,94,.2);color:var(--ok)}
+.lock{position:fixed;inset:0;z-index:25;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px}
+.lock.hidden{display:none}
+.lockbox{width:100%;max-width:320px;text-align:center}
+.lockttl{font-size:20px;font-weight:700;margin-bottom:22px}
+.dots{display:flex;justify-content:center;gap:14px;margin-bottom:26px}
+.dots span{width:16px;height:16px;border-radius:50%;border:2px solid var(--mut)}
+.dots span.f{background:var(--acc);border-color:var(--acc)}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;direction:ltr}
+.pad button{background:var(--card);color:var(--text);border:0;border-radius:50%;width:76px;height:76px;margin:0 auto;font-size:26px;font-family:inherit;cursor:pointer}
+.pad button.blank{visibility:hidden}
+.link{background:none;border:0;color:var(--mut);margin-top:22px;font-family:inherit;font-size:14px;cursor:pointer}
+#toast{position:fixed;bottom:calc(90px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#000;color:#fff;padding:10px 18px;border-radius:99px;font-size:14px;z-index:30;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90%;text-align:center}
+#toast.show{opacity:1}
+</style>
+</head>
+<body>
+<header><h1 id="title"></h1><span id="date"></span></header>
+<main id="view"></main>
+<nav id="nav">
+<button data-tab="home" class="on"><i>🏠</i>الرئيسية</button>
+<button data-tab="members"><i>👥</i>المشتركين</button>
+<button data-tab="day"><i>🎟️</i>اليومي</button>
+<button data-tab="settings"><i>⚙️</i>الإعدادات</button>
+</nav>
+<div id="sheet" class="sheet hidden"><div class="backdrop" data-action="close"></div><div class="panel" id="panel"></div></div>
+<div id="lock" class="lock hidden"><div class="lockbox"><div class="lockttl">🔒 <span id="lockname"></span></div><div class="dots" id="dots"></div>
+<div class="pad">
+<button data-action="pk" data-id="1">1</button><button data-action="pk" data-id="2">2</button><button data-action="pk" data-id="3">3</button>
+<button data-action="pk" data-id="4">4</button><button data-action="pk" data-id="5">5</button><button data-action="pk" data-id="6">6</button>
+<button data-action="pk" data-id="7">7</button><button data-action="pk" data-id="8">8</button><button data-action="pk" data-id="9">9</button>
+<button class="blank" tabindex="-1" aria-hidden="true"></button><button data-action="pk" data-id="0">0</button><button data-action="pk" data-id="del">⌫</button>
+</div>
+<button class="link" data-action="forgot">نسيت الرقم؟</button></div></div>
+<div id="toast"></div>
+
+<script>
+// <logic>
+const KEY='gymApp.v1';
+const pad=n=>String(n).padStart(2,'0');
+const fmt=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>fmt(new Date());
+const parse=s=>{const p=s.split('-').map(Number);return new Date(p[0],p[1]-1,p[2])};
+const daysBetween=(a,b)=>Math.round((parse(b)-parse(a))/864e5);
+function addMonths(s,n){const d=parse(s);const day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+n);const last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();d.setDate(Math.min(day,last));return fmt(d)}
+function normDigits(s){return String(s==null?'':s).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d))}
+function waLink(phone,text){let p=normDigits(phone).replace(/\D/g,'');if(!p)return '';if(p.startsWith('00'))p=p.slice(2);else if(p.startsWith('0'))p='20'+p.slice(1);return 'https://wa.me/'+p+'?text='+encodeURIComponent(text||'')}
+function statusOf(m,warn){const left=daysBetween(today(),m.end);if(left<0)return{key:'expired',left};if(left<=warn)return{key:'expiring',left};return{key:'active',left}}
+function renewedEnd(end,months){const t=today();const base=end>=t?end:t;return addMonths(base,months)}
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>(Math.round(Number(n)*100)/100).toLocaleString('en-US');
+const num=v=>parseFloat(normDigits(v).replace(',','.'));
+function hashPin(p){let h1=0xdeadbeef,h2=0x41c6ce57;const s='gym|'+p;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return(4294967296*(2097151&h2)+(h1>>>0)).toString(36)}
+// </logic>
+
+const defaults=()=>({settings:{gym:'الجيم',monthlyPrice:300,dailyPrice:50,currency:'ج.م',warnDays:3,pin:''},members:[],payments:[],checkins:[]});
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const $=s=>document.querySelector(s);
+let S=load(),tab='home',q='',filter='all';
+
+function load(){
+  try{
+    const r=JSON.parse(localStorage.getItem(KEY));
+    if(r&&Array.isArray(r.members)){
+      const d=defaults();
+      return{settings:Object.assign(d.settings,r.settings),members:r.members,payments:Array.isArray(r.payments)?r.payments:[],checkins:Array.isArray(r.checkins)?r.checkins:[]};
+    }
+  }catch(e){}
+  return defaults();
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('تعذر الحفظ على الجهاز')}}
+let toastT;
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2200)}
+const cur=n=>money(n)+' '+S.settings.currency;
+const MONTH_OPTS=[[1,'شهر'],[2,'شهرين'],[3,'3 شهور'],[6,'6 شهور'],[12,'سنة']];
+
+function statusLabel(left){return left<0?`منتهي من ${-left} يوم`:left===0?'ينتهي النهاردة':`باقي ${left} يوم`}
+function msgFor(m,left){return `أهلاً ${m.name}، اشتراكك في ${S.settings.gym} ${left<0?'انتهى بتاريخ':'هينتهي بتاريخ'} ${m.end}. يسعدنا تجديدك 💪`}
+
+function memberCard(m){
+  const st=statusOf(m,S.settings.warnDays);
+  const wa=waLink(m.phone,msgFor(m,st.left));
+  const tdy=today(),mine=S.checkins.filter(c=>c.memberId===m.id);
+  const done=mine.some(c=>c.date===tdy);
+  const last=mine.reduce((a,c)=>c.date>a?c.date:a,'');
+  return `<div class="item"><div class="top"><div><b>${esc(m.name)}</b><div class="mut">${esc(m.phone||'بدون رقم')}</div></div><span class="badge ${st.key}">${statusLabel(st.left)}</span></div>
+  <div class="mut">ينتهي: ${m.end}${last?' · آخر حضور: '+last:''}</div>
+  <div class="acts"><button class="sm ${done?'ok':''}" data-action="checkin" data-id="${m.id}">${done?'✓ حضر':'حضر'}</button><button class="sm" data-action="renew" data-id="${m.id}">تجديد</button>${wa?`<a class="sm wa" href="${wa}" target="_blank" rel="noopener">واتساب</a>`:''}<button class="sm del" data-action="delMember" data-id="${m.id}">حذف</button></div></div>`;
+}
+function payLabel(p){return p.type==='daily'?'يومي':'اشتراك شهري'}
+function payRow(p,withDel){
+  return `<div class="pay"><div><b>${esc(p.name||payLabel(p))}</b><div class="mut">${payLabel(p)} · ${p.date}</div></div><div><b>${cur(p.amount)}</b>${withDel?` <button class="sm del" data-action="delPay" data-id="${p.id}">حذف</button>`:''}</div></div>`;
+}
+
+function render(){
+  $('#title').textContent=S.settings.gym;
+  $('#date').textContent=new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'});
+  ({home:vHome,members:vMembers,day:vDay,settings:vSettings}[tab])();
+}
+function setTab(t){tab=t;document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));render();window.scrollTo(0,0)}
+
+function vHome(){
+  const w=S.settings.warnDays,t=today(),mo=t.slice(0,7);
+  let act=0,exp=0,exd=0;
+  S.members.forEach(m=>{const k=statusOf(m,w).key;if(k==='expired')exd++;else{act++;if(k==='expiring')exp++}});
+  const incToday=S.payments.filter(p=>p.date===t).reduce((a,p)=>a+Number(p.amount),0);
+  const incMonth=S.payments.filter(p=>p.date.slice(0,7)===mo).reduce((a,p)=>a+Number(p.amount),0);
+  const dailyCount=S.payments.filter(p=>p.type==='daily'&&p.date===t).length;
+  const follow=S.members.map(m=>({m,st:statusOf(m,w)})).filter(x=>x.st.key==='expiring'||(x.st.key==='expired'&&x.st.left>=-30)).sort((a,b)=>a.m.end<b.m.end?-1:1);
+  const recent=S.payments.slice(-8).reverse();
+  const todayIn=S.checkins.filter(c=>c.date===t);
+  const attRows=todayIn.slice().reverse().slice(0,10).map(c=>{const mm=S.members.find(x=>x.id===c.memberId);return '<div class="pay"><b>'+esc(mm?mm.name:'—')+'</b><span class="mut">'+esc(c.time||'')+'</span></div>'}).join('');
+  const attHtml=todayIn.length?'<h2>حضر النهاردة</h2><div class="card">'+attRows+'</div>':'';
+  $('#view').innerHTML=`
+  <div class="row" style="margin-bottom:14px"><button class="btn" data-action="add">＋ مشترك جديد</button><button class="btn green" data-action="goDay">🎟️ يومي</button></div>
+  <div class="grid">
+    <div class="stat ok"><span class="mut">مشتركين شغالين</span><b>${act}</b></div>
+    <div class="stat warn"><span class="mut">قربت تخلص</span><b>${exp}</b></div>
+    <div class="stat bad"><span class="mut">منتهية</span><b>${exd}</b></div>
+    <div class="stat"><span class="mut">يومي النهاردة</span><b>${dailyCount}</b></div>
+    <div class="stat"><span class="mut">حضور المشتركين</span><b>${todayIn.length}</b></div>
+    <div class="stat"><span class="mut">إجمالي الداخلين</span><b>${todayIn.length+dailyCount}</b></div>
+    <div class="stat acc"><span class="mut">دخل النهاردة</span><b>${cur(incToday)}</b></div>
+    <div class="stat acc"><span class="mut">دخل الشهر</span><b>${cur(incMonth)}</b></div>
+  </div>
+  ${attHtml}
+  <h2>محتاجين متابعة</h2>
+  ${follow.length?follow.map(x=>memberCard(x.m)).join(''):'<div class="empty">مفيش حد محتاج متابعة دلوقتي ✅</div>'}
+  <h2>آخر العمليات</h2>
+  <div class="card">${recent.length?recent.map(p=>payRow(p,false)).join(''):'<div class="empty">لسه مفيش عمليات</div>'}</div>`;
+}
+
+function filteredMembers(){
+  const w=S.settings.warnDays,qq=normDigits(q).trim().toLowerCase();
+  return S.members.filter(m=>{
+    const k=statusOf(m,w).key;
+    if(filter==='active'&&k==='expired')return false;
+    if(filter==='expiring'&&k!=='expiring')return false;
+    if(filter==='expired'&&k!=='expired')return false;
+    if(!qq)return true;
+    return m.name.toLowerCase().includes(qq)||normDigits(m.phone||'').includes(qq);
+  }).sort((a,b)=>a.end<b.end?-1:a.end>b.end?1:0);
+}
+function renderMemberList(){
+  const list=filteredMembers();
+  $('#mlist').innerHTML=list.length?list.map(memberCard).join(''):`<div class="empty">${S.members.length?'مفيش نتائج':'لسه مفيش مشتركين. اضغط "مشترك جديد"'}</div>`;
+}
+function vMembers(){
+  const chips=[['all','الكل'],['active','شغال'],['expiring','قربت تخلص'],['expired','منتهي']];
+  $('#view').innerHTML=`
+  <button class="btn" data-action="add">＋ مشترك جديد</button>
+  <input id="search" placeholder="ابحث بالاسم أو الرقم" value="${esc(q)}" style="margin:12px 0 0">
+  <div class="chips">${chips.map(c=>`<button class="chip ${filter===c[0]?'on':''}" data-action="filter" data-id="${c[0]}">${c[1]}</button>`).join('')}</div>
+  <div id="mlist"></div>`;
+  $('#search').addEventListener('input',e=>{q=e.target.value;renderMemberList()});
+  renderMemberList();
+}
+
+function vDay(){
+  const t=today();
+  const list=S.payments.filter(p=>p.type==='daily'&&p.date===t).reverse();
+  const total=list.reduce((a,p)=>a+Number(p.amount),0);
+  $('#view').innerHTML=`
+  <div class="card">
+    <label>سعر التذكرة<input id="d_amount" inputmode="decimal" value="${S.settings.dailyPrice}"></label>
+    <label>الاسم (اختياري)<input id="d_note" placeholder="مثال: أحمد"></label>
+    <button class="btn green" data-action="sellDay">بيع تذكرة يومي</button>
+  </div>
+  <div class="grid"><div class="stat"><span class="mut">تذاكر النهاردة</span><b>${list.length}</b></div><div class="stat acc"><span class="mut">إجمالي اليومي</span><b>${cur(total)}</b></div></div>
+  <div class="card">${list.length?list.map(p=>payRow(p,true)).join(''):'<div class="empty">مفيش تذاكر النهاردة</div>'}</div>`;
+}
+
+function vSettings(){
+  const s=S.settings;
+  $('#view').innerHTML=`
+  <div class="card">
+    <label>اسم الجيم<input id="s_gym" value="${esc(s.gym)}"></label>
+    <div class="row"><label>سعر الشهر<input id="s_m" inputmode="decimal" value="${s.monthlyPrice}"></label><label>سعر اليومي<input id="s_d" inputmode="decimal" value="${s.dailyPrice}"></label></div>
+    <div class="row"><label>العملة<input id="s_c" value="${esc(s.currency)}"></label><label>تنبيه قبل الانتهاء (أيام)<input id="s_w" inputmode="numeric" value="${s.warnDays}"></label></div>
+    <button class="btn" data-action="saveSettings">حفظ الإعدادات</button>
+  </div>
+  <h2>القفل</h2>
+  <div class="card">
+    <p class="mut" style="margin-top:0">${s.pin?'القفل شغال 🔒':'القفل مش مفعّل'} — رقم سري من 4 أرقام يمنع أي حد من فتح التطبيق. ده قفل بسيط للاستخدام اليومي.</p>
+    <div class="row">${s.pin?'<button class="btn ghost" data-action="pin" data-id="change">تغيير الرقم</button><button class="btn ghost" data-action="pin" data-id="remove">إلغاء القفل</button>':'<button class="btn" data-action="pin" data-id="set">تفعيل القفل</button>'}</div>
+  </div>
+  <h2>النسخ الاحتياطي</h2>
+  <div class="card">
+    <p class="mut" style="margin-top:0">البيانات محفوظة على الجهاز ده فقط. خد نسخة احتياطية بانتظام.</p>
+    <div class="row"><button class="btn ghost" data-action="export">تصدير نسخة</button><button class="btn ghost" data-action="importPick">استيراد نسخة</button></div>
+    <input type="file" id="importFile" accept="application/json,.json" style="display:none">
+  </div>
+  <div class="card"><button class="btn ghost" style="color:var(--bad)" data-action="reset">مسح كل البيانات</button></div>`;
+  $('#importFile').addEventListener('change',doImport);
+}
+
+function openSheet(html){$('#panel').innerHTML=html;$('#sheet').classList.remove('hidden')}
+function closeSheet(){$('#sheet').classList.add('hidden');$('#panel').innerHTML=''}
+const monthSelect=()=>`<select id="f_months">${MONTH_OPTS.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('')}</select>`;
+
+function openAdd(){
+  openSheet(`<h3>مشترك جديد</h3>
+  <label>الاسم<input id="f_name" autocomplete="off"></label>
+  <label>رقم الموبايل<input id="f_phone" inputmode="tel" autocomplete="off"></label>
+  <div class="row"><label>المدة${monthSelect()}</label><label>تاريخ البداية<input type="date" id="f_start" value="${today()}"></label></div>
+  <label>المبلغ المدفوع<input id="f_amount" inputmode="decimal" value="${S.settings.monthlyPrice}"></label>
+  <div class="hint" id="f_end"></div>
+  <div class="row"><button class="btn ghost" data-action="close">إلغاء</button><button class="btn" data-action="saveAdd">حفظ</button></div>`);
+  let edited=false;
+  const upd=()=>{const st=$('#f_start').value;$('#f_end').textContent=/^\d{4}-\d{2}-\d{2}$/.test(st)?'ينتهي في: '+addMonths(st,+$('#f_months').value):''};
+  $('#f_amount').addEventListener('input',()=>{edited=true});
+  $('#f_months').addEventListener('change',()=>{if(!edited)$('#f_amount').value=S.settings.monthlyPrice*(+$('#f_months').value);upd()});
+  $('#f_start').addEventListener('change',upd);
+  upd();
+}
+function saveAdd(){
+  const name=$('#f_name').value.trim();
+  if(!name)return toast('اكتب اسم المشترك');
+  const months=+$('#f_months').value,amount=num($('#f_amount').value),start=$('#f_start').value;
+  if(!isFinite(amount)||amount<0)return toast('اكتب مبلغ صحيح');
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(start))return toast('اختار تاريخ البداية');
+  const m={id:uid(),name,phone:normDigits($('#f_phone').value).trim(),start,end:addMonths(start,months),created:today()};
+  S.members.push(m);
+  S.payments.push({id:uid(),date:today(),type:'monthly',memberId:m.id,name,amount});
+  save();closeSheet();toast('تمت إضافة '+name);render();
+}
+function openRenew(id){
+  const m=S.members.find(x=>x.id===id);if(!m)return;
+  openSheet(`<h3>تجديد: ${esc(m.name)}</h3>
+  <div class="hint">ينتهي حاليًا: ${m.end}</div>
+  <label>المدة${monthSelect()}</label>
+  <label>المبلغ المدفوع<input id="f_amount" inputmode="decimal" value="${S.settings.monthlyPrice}"></label>
+  <div class="hint" id="f_end"></div>
+  <div class="row"><button class="btn ghost" data-action="close">إلغاء</button><button class="btn" data-action="saveRenew" data-id="${m.id}">تجديد</button></div>`);
+  let edited=false;
+  const upd=()=>{$('#f_end').textContent='هينتهي في: '+renewedEnd(m.end,+$('#f_months').value)};
+  $('#f_amount').addEventListener('input',()=>{edited=true});
+  $('#f_months').addEventListener('change',()=>{if(!edited)$('#f_amount').value=S.settings.monthlyPrice*(+$('#f_months').value);upd()});
+  upd();
+}
+function saveRenew(id){
+  const m=S.members.find(x=>x.id===id);if(!m)return;
+  const months=+$('#f_months').value,amount=num($('#f_amount').value);
+  if(!isFinite(amount)||amount<0)return toast('اكتب مبلغ صحيح');
+  m.end=renewedEnd(m.end,months);
+  S.payments.push({id:uid(),date:today(),type:'monthly',memberId:m.id,name:m.name,amount});
+  save();closeSheet();toast('تم تجديد '+m.name);render();
+}
+function sellDay(){
+  const amount=num($('#d_amount').value);
+  if(!isFinite(amount)||amount<0)return toast('اكتب مبلغ صحيح');
+  const name=$('#d_note').value.trim();
+  S.payments.push({id:uid(),date:today(),type:'daily',name,amount});
+  save();toast('تم تسجيل تذكرة يومي');render();
+}
+function delMember(id){
+  const m=S.members.find(x=>x.id===id);if(!m)return;
+  if(!confirm(`حذف ${m.name}؟ العمليات المالية هتفضل محفوظة.`))return;
+  S.members=S.members.filter(x=>x.id!==id);
+  S.checkins=S.checkins.filter(c=>c.memberId!==id);
+  save();render();
+}
+function delPay(id){
+  const p=S.payments.find(x=>x.id===id);if(!p)return;
+  if(!confirm(`حذف العملية بمبلغ ${cur(p.amount)}؟`))return;
+  S.payments=S.payments.filter(x=>x.id!==id);save();render();
+}
+function saveSettings(){
+  const gym=$('#s_gym').value.trim(),m=num($('#s_m').value),d=num($('#s_d').value),c=$('#s_c').value.trim(),w=parseInt(normDigits($('#s_w').value),10);
+  if(!gym)return toast('اكتب اسم الجيم');
+  if(!isFinite(m)||m<0||!isFinite(d)||d<0)return toast('الأسعار غير صحيحة');
+  if(!isFinite(w)||w<0||w>30)return toast('أيام التنبيه من 0 إلى 30');
+  S.settings=Object.assign({},S.settings,{gym,monthlyPrice:m,dailyPrice:d,currency:c||'ج.م',warnDays:w});
+  save();toast('تم حفظ الإعدادات');render();
+}
+function doExport(){
+  const blob=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='gym-backup-'+today()+'.json';
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+function doImport(e){
+  const f=e.target.files[0];if(!f)return;
+  const inp=e.target;
+  const r=new FileReader();
+  r.onload=()=>{
+    try{
+      const d=JSON.parse(r.result);
+      if(!d||!Array.isArray(d.members)||!Array.isArray(d.payments))throw 0;
+      const dt=/^\d{4}-\d{2}-\d{2}$/;
+      const members=d.members.filter(m=>m&&typeof m.id==='string'&&typeof m.name==='string'&&dt.test(m.end));
+      const payments=d.payments.filter(p=>p&&typeof p.id==='string'&&dt.test(p.date)&&isFinite(Number(p.amount)));
+      const checkins=Array.isArray(d.checkins)?d.checkins.filter(c=>c&&typeof c.id==='string'&&typeof c.memberId==='string'&&dt.test(c.date)):[];
+      if(!confirm(`استيراد ${members.length} مشترك و${payments.length} عملية؟ ده هيستبدل البيانات الحالية.`))return;
+      const base=defaults();
+      S={settings:Object.assign(base.settings,d.settings),members,payments,checkins};
+      save();toast('تم الاستيراد');render();
+    }catch(err){toast('الملف غير صالح')}
+    inp.value='';
+  };
+  r.readAsText(f);
+}
+function doReset(){
+  if(!confirm('هتمسح كل المشتركين والعمليات نهائيًا. متأكد؟'))return;
+  if(!confirm('تأكيد أخير: المسح مش بيرجع. كمل؟'))return;
+  S=defaults();save();toast('تم المسح');render();
+}
+
+function checkin(id){
+  const m=S.members.find(x=>x.id===id);if(!m)return;
+  const t=today(),ex=S.checkins.find(c=>c.memberId===id&&c.date===t);
+  if(ex){
+    if(!confirm('إلغاء حضور '+m.name+' النهاردة؟'))return;
+    S.checkins=S.checkins.filter(c=>c!==ex);save();render();return;
+  }
+  if(statusOf(m,S.settings.warnDays).key==='expired'&&!confirm('اشتراك '+m.name+' منتهي. تسجل حضوره برضو؟'))return;
+  const d=new Date();
+  S.checkins.push({id:uid(),date:t,time:pad(d.getHours())+':'+pad(d.getMinutes()),memberId:id});
+  save();toast('تم تسجيل حضور '+m.name);render();
+}
+
+let pinBuf='',hiddenAt=0;
+function drawDots(){$('#dots').innerHTML=[0,1,2,3].map(i=>'<span class="'+(i<pinBuf.length?'f':'')+'"></span>').join('')}
+function showLock(){closeSheet();pinBuf='';$('#lockname').textContent=S.settings.gym;$('#lock').classList.remove('hidden');drawDots()}
+function pinKey(k){
+  if(k==='del')pinBuf=pinBuf.slice(0,-1);
+  else if(pinBuf.length<4)pinBuf+=k;
+  drawDots();
+  if(pinBuf.length===4){
+    if(hashPin(pinBuf)===S.settings.pin){pinBuf='';$('#lock').classList.add('hidden');render()}
+    else{toast('الرقم غلط');pinBuf='';setTimeout(drawDots,150)}
+  }
+}
+function forgotPin(){
+  if(!confirm('نسيت الرقم؟ الحل الوحيد مسح كل البيانات من الجهاز ده (ينفع ترجعها لو عندك نسخة احتياطية). تكمل؟'))return;
+  if(!confirm('تأكيد أخير: هيتمسح كل المشتركين والعمليات. كمل؟'))return;
+  S=defaults();save();pinBuf='';$('#lock').classList.add('hidden');render();toast('تم المسح');
+}
+function openPin(mode){
+  const has=!!S.settings.pin;
+  const field=(id,label)=>'<label>'+label+'<input id="'+id+'" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></label>';
+  const title=mode==='remove'?'إلغاء القفل':mode==='change'?'تغيير الرقم السري':'تفعيل القفل';
+  openSheet('<h3>'+title+'</h3>'
+    +(has?field('p_cur','الرقم الحالي'):'')
+    +(mode==='remove'?'':field('p_new','الرقم الجديد (4 أرقام)')+field('p_new2','تأكيد الرقم الجديد'))
+    +'<div class="row"><button class="btn ghost" data-action="close">إلغاء</button><button class="btn" data-action="savePin" data-id="'+mode+'">حفظ</button></div>');
+}
+function savePin(mode){
+  if(S.settings.pin){
+    const cp=normDigits($('#p_cur').value).trim();
+    if(hashPin(cp)!==S.settings.pin)return toast('الرقم الحالي غلط');
+  }
+  if(mode==='remove'){S.settings.pin='';save();closeSheet();toast('تم إلغاء القفل');render();return}
+  const n1=normDigits($('#p_new').value).trim(),n2=normDigits($('#p_new2').value).trim();
+  if(!/^\d{4}$/.test(n1))return toast('الرقم لازم يكون 4 أرقام');
+  if(n1!==n2)return toast('الرقمين مش متطابقين');
+  S.settings.pin=hashPin(n1);save();closeSheet();toast('تم تفعيل القفل');render();
+}
+
+const actions={
+  checkin,pin:openPin,savePin,pk:pinKey,forgot:forgotPin,
+  close:closeSheet,add:openAdd,saveAdd,renew:openRenew,saveRenew,sellDay,delMember,delPay,saveSettings,
+  export:doExport,reset:doReset,
+  goDay:()=>setTab('day'),
+  importPick:()=>$('#importFile').click(),
+  filter:id=>{filter=id;vMembers()}
+};
+document.addEventListener('click',e=>{
+  const nb=e.target.closest('#nav button');
+  if(nb){setTab(nb.dataset.tab);return}
+  const el=e.target.closest('[data-action]');
+  if(!el)return;
+  const fn=actions[el.dataset.action];
+  if(fn)fn(el.dataset.id);
+});
+
+render();
+if(S.settings.pin)showLock();
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden)hiddenAt=Date.now();
+  else if(S.settings.pin&&hiddenAt&&Date.now()-hiddenAt>60000)showLock();
+});
+if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
